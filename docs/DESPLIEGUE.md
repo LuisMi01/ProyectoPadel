@@ -115,9 +115,13 @@ a otro.
 | «El enlace es bueno, pero no hemos podido abrir tu sesión» | La cookie no se guarda: comprueba que `PUBLIC_API_URL` es `/api` y no el dominio de Railway, y que el navegador no bloquea las cookies. |
 | El despliegue falla en Railway | Logs del *build* o del arranque: lo más habitual es `DATABASE_URL` sin la referencia a Postgres. |
 
-Las *previews* de Vercel tienen otro dominio (`…-git-…vercel.app`): la API rechaza sus POST porque no
-están en `CORS_ORIGINS`, y el enlace del correo lleva a `WEB_URL`. El acceso se prueba en el dominio
-de producción.
+**Probar antes de llegar a `main`.** La rama de producción de Vercel es `main`, así que hasta la
+próxima *release* estos cambios solo están en las *previews*. Cada rama tiene una URL de *preview* fija
+(Vercel → *Deployments* → la rama → *Domains*, del estilo `…-git-feature-acceso-railway-….vercel.app`).
+Para probar ahí, pon esa URL en `WEB_URL` y en `CORS_ORIGINS` de Railway (se pueden poner las dos:
+`CORS_ORIGINS=["https://<preview>","https://<web>"]`). La API rechaza los POST de cualquier dominio
+que no esté en `CORS_ORIGINS`, y el enlace del correo siempre lleva a `WEB_URL`. Si la *preview* pide
+iniciar sesión en Vercel (*Deployment Protection*), ábrela con tu cuenta de Vercel en ese navegador.
 
 ## Probar el mismo montaje en local
 
