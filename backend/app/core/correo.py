@@ -1,11 +1,14 @@
-"""Envío de correo. Independiente del proveedor: cualquier servicio con SMTP vale
-(Resend, Brevo, Amazon SES, Postmark, el del dominio…).
+"""Envío de correo.
 
-CORREO_MODO=consola escribe el correo en el log (desarrollo); CORREO_MODO=smtp lo envía.
+CORREO_MODO=consola escribe el correo en el log (solo en local).
+CORREO_MODO=resend lo envía con la API HTTPS de Resend: es lo que hay que usar en Railway, que
+bloquea la salida por SMTP en los planes Free, Trial y Hobby.
+CORREO_MODO=smtp lo envía por SMTP con cualquier proveedor (Brevo, Amazon SES, Postmark…).
 Los tests sustituyen el envío con `capturar_correos()`.
 """
 
 import logging
+import re
 import smtplib
 import ssl
 from collections.abc import Iterator
@@ -14,9 +17,14 @@ from dataclasses import dataclass
 from email.message import EmailMessage
 from email.utils import make_msgid
 
-from app.core.config import get_settings
+import httpx
+
+from app.core.config import Settings, get_settings
 
 log = logging.getLogger(__name__)
+
+RESEND_URL = "https://api.resend.com/emails"
+_DIRECCION = re.compile(r"[^\s\"'<>()]+@[^\s\"'<>()]+")
 
 
 @dataclass(frozen=True)
@@ -49,6 +57,10 @@ def enviar(correo: Correo) -> None:
         log.info("✉ Correo para %s — %s\n%s", correo.para, correo.asunto, correo.texto)
         return
 
+    if ajustes.correo_modo == "resend":
+        _enviar_resend(correo, ajustes)
+        return
+
     mensaje = EmailMessage()
     mensaje["From"] = ajustes.correo_remitente
     mensaje["To"] = correo.para
@@ -75,6 +87,36 @@ def enviar(correo: Correo) -> None:
         # No se registra el destinatario: es un dato personal.
         log.error("Fallo al enviar correo por SMTP: %s", type(e).__name__)
         raise ErrorCorreo from e
+
+
+def _enviar_resend(correo: Correo, ajustes: Settings, cliente: httpx.Client | None = None) -> None:
+    """POST https://api.resend.com/emails. `cliente` solo se pasa en los tests."""
+    clave = ajustes.resend_api_key.get_secret_value()
+    if not clave:
+        log.error("CORREO_MODO=resend sin RESEND_API_KEY")
+        raise ErrorCorreo("Falta RESEND_API_KEY")
+    try:
+        with cliente or httpx.Client(timeout=10) as http:
+            respuesta = http.post(
+                RESEND_URL,
+                headers={"Authorization": f"Bearer {clave}"},
+                json={
+                    "from": ajustes.correo_remitente,
+                    "to": [correo.para],
+                    "subject": correo.asunto,
+                    "text": correo.texto,
+                    "html": correo.html,
+                },
+            )
+    except httpx.HTTPError as e:
+        log.error("Fallo al conectar con Resend: %s", type(e).__name__)
+        raise ErrorCorreo from e
+    if respuesta.is_error:
+        # Resend explica el motivo en el cuerpo (remitente sin verificar, clave no válida…).
+        # Se tapan las direcciones que traiga: el destinatario es un dato personal.
+        motivo = _DIRECCION.sub("<correo>", respuesta.text[:300])
+        log.error("Resend rechazó el correo: HTTP %s %s", respuesta.status_code, motivo)
+        raise ErrorCorreo(f"Resend respondió {respuesta.status_code}")
 
 
 @contextmanager
