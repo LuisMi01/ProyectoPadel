@@ -20,9 +20,24 @@ const sitio =
   env.SITE_URL?.trim() ||
   (env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:4321");
 
+/**
+ * En producción, Vercel reenvía /api/* a la API de Railway (vercel.json) para que la cookie de
+ * sesión sea del mismo sitio que la web. En desarrollo hace lo mismo este proxy, así que con
+ * PUBLIC_API_URL=/api se prueba en local exactamente el montaje de producción.
+ * API_DEV_URL cambia el destino (por defecto, la API local en :8000).
+ */
+const apiDev = env.API_DEV_URL?.trim() || "http://localhost:8000";
+
 export default defineConfig({
   site: sitio,
   output: "static",
   trailingSlash: "always",
   integrations: [preact()],
+  vite: {
+    server: {
+      proxy: {
+        "/api": { target: apiDev, changeOrigin: true, rewrite: (ruta) => ruta.replace(/^\/api/, "") },
+      },
+    },
+  },
 });

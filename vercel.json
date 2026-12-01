@@ -6,7 +6,17 @@
   "outputDirectory": "frontend/dist",
   "trailingSlash": true,
   "ignoreCommand": "git diff --quiet HEAD^ HEAD -- frontend vercel.json",
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://pon-aqui-tu-api.invalid/:path*"
+    }
+  ],
   "headers": [
+    {
+      "source": "/api/(.*)",
+      "headers": [{ "key": "x-vercel-enable-rewrite-caching", "value": "0" }]
+    },
     {
       "source": "/(.*)",
       "headers": [

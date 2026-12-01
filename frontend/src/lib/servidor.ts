@@ -7,7 +7,7 @@
  *
  * Si la API no está o falla, la página sigue igual que sin ella.
  */
-import { API_URL, hayApi, post } from "@/lib/api";
+import { hayApi, post, urlApi } from "@/lib/api";
 import type { Respuestas } from "@/lib/encuesta";
 
 // sessionStorage: id de la API de cada recomendación ya registrada en esta pestaña, para no
@@ -71,7 +71,7 @@ export async function explicacionEnFlujo(
   { alEscribir, alTerminar }: EventosExplicacion,
   senal: AbortSignal,
 ): Promise<void> {
-  const respuesta = await fetch(`${API_URL}/recomendaciones/${recomendacion}/explicacion/flujo`, {
+  const respuesta = await fetch(urlApi(`/recomendaciones/${recomendacion}/explicacion/flujo`), {
     credentials: "include",
     signal: senal,
   });
