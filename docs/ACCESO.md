@@ -30,7 +30,7 @@ DELETE /perfil ───────────────► borra el usuario
 |---|---|
 | `202` en `/acceso/enlace` | Siempre que se envía, exista o no la cuenta (no revela qué correos están registrados). |
 | `429` en `/acceso/enlace` | Más de `ENLACES_POR_HORA` enlaces para el mismo correo, o más de `ENLACES_POR_HORA_IP` desde la misma IP, en una hora. |
-| `503` en `/acceso/enlace` | El servidor de correo ha fallado, o `CORREO_MODO=consola` fuera de local. No queda ningún token creado. |
+| `503` en `/acceso/enlace` | El envío del correo ha fallado (Resend o SMTP), o `CORREO_MODO=consola` fuera de local. No queda ningún token creado. El motivo está en el log de la API. |
 | `400` en `/acceso/verificar` | Token inventado, caducado o ya usado. |
 | `403` en cualquier POST/DELETE | La cabecera `Origin` no está en `CORS_ORIGINS` (protección CSRF, `app/core/origen.py`). |
 
@@ -55,9 +55,10 @@ Código: `app/services/acceso.py`, `app/api/routes/acceso.py`, `app/core/correo.
 |---|---|---|
 | `WEB_URL` | `http://localhost:4321` | Base del enlace del correo. En producción, el dominio de la web. |
 | `CORS_ORIGINS` | `["http://localhost:4321"]` | Orígenes que pueden llamar a la API con cookie. Debe incluir `WEB_URL`. |
-| `CORREO_MODO` | `consola` | `consola` escribe el correo en el log (solo local); `smtp` lo envía. |
+| `CORREO_MODO` | `consola` | `consola` escribe el correo en el log (solo local); `resend` lo envía con la API HTTPS de Resend (la opción en Railway); `smtp` lo envía por SMTP. |
 | `CORREO_REMITENTE` | `palaideal <no-responder@palaideal.es>` | Remitente. El dominio debe estar verificado en el proveedor. |
-| `SMTP_HOST`, `SMTP_PUERTO`, `SMTP_USUARIO`, `SMTP_PASSWORD` | — / `587` | Datos del proveedor de correo. |
+| `RESEND_API_KEY` | — | Clave de Resend (`re_…`) con `CORREO_MODO=resend`. |
+| `SMTP_HOST`, `SMTP_PUERTO`, `SMTP_USUARIO`, `SMTP_PASSWORD` | — / `587` | Datos del proveedor con `CORREO_MODO=smtp`. |
 | `SMTP_SEGURIDAD` | `starttls` | `starttls` (587), `ssl` (465) o `ninguno`. |
 | `TOKEN_ACCESO_MINUTOS` | `15` | Validez del enlace. |
 | `ENLACES_POR_HORA` | `5` | Límite por correo. |
@@ -66,35 +67,35 @@ Código: `app/services/acceso.py`, `app/api/routes/acceso.py`, `app/core/correo.
 | `COOKIE_SAMESITE` | `lax` | Ver "Despliegue". |
 | `COOKIE_DOMINIO` | vacío | Normalmente vacío (la cookie queda en el dominio de la API). |
 
-Proveedor de correo: cualquiera con SMTP (Resend, Brevo, Amazon SES, Postmark…). Está pendiente de
-elegir; para cambiarlo solo se tocan las variables `SMTP_*`.
+Proveedor de correo: **Resend**, por su API HTTPS, porque Railway bloquea la salida por SMTP en los
+planes Free, Trial y Hobby. Con `CORREO_MODO=smtp` vale cualquier proveedor con SMTP (Brevo, Amazon
+SES, Postmark…) sin tocar código.
 
-## Despliegue: la web y la API deben compartir dominio
+## Despliegue: la web llama a la API a través de `/api`
 
-La cookie de sesión la pone la API y la envía el navegador en cada `fetch(..., {credentials: "include"})`
-de la web. Con `SameSite=Lax`, el navegador solo la envía si la web y la API son el **mismo sitio**:
+La cookie de sesión la pone la API y el navegador la envía en cada `fetch(..., {credentials: "include"})`
+de la web. Con `SameSite=Lax`, solo viaja si la web y la API son el **mismo sitio**:
 
 | Web | API | ¿Funciona? |
 |---|---|---|
-| `palaideal.es` | `api.palaideal.es` | ✓ mismo sitio, `SameSite=Lax` |
-| `localhost:4321` | `localhost:8000` | ✓ (desarrollo) |
-| `palaideal.vercel.app` | `palaideal.onrender.com` | ✗ sitios distintos: la cookie no viaja |
+| `palaideal.vercel.app` | `palaideal.vercel.app/api` → Railway (*rewrite* de `vercel.json`) | ✓ la cookie es de la web (**montaje elegido**) |
+| `localhost:4321` | `localhost:4321/api` → `localhost:8000` (proxy de `astro.config.mjs`) | ✓ (desarrollo) |
+| `palaideal.es` | `api.palaideal.es` | ✓ mismo sitio |
+| `palaideal.vercel.app` | `palaideal-api.up.railway.app` | ✗ sitios distintos: la cookie no viaja |
 
-Si de momento se usan los dominios de Vercel y Render, hace falta `COOKIE_SAMESITE=none` (con HTTPS),
-pero Safari y otros navegadores bloquean esas cookies de terceros y la sesión fallará para parte de
-los usuarios. Solución recomendada: dominio propio, con la API en el subdominio `api.`.
+Por eso en producción `PUBLIC_API_URL=/api`. La otra salida, `COOKIE_SAMESITE=none` con la API en
+otro dominio, falla en Safari y en los navegadores que bloquean cookies de terceros. Pasos completos
+de Railway, Resend y Vercel: **docs/DESPLIEGUE.md**.
+
+Detrás del proxy, la API (`app/core/proxy.py`) trata igual las rutas con y sin barra final (la web se
+publica con barra final y Vercel puede reenviarlas así) y responde con `Cache-Control: no-store`.
 
 ### IP real detrás del proxy
 
-Render, Railway y similares ponen un proxy delante de la API. Para que el límite por IP vea la IP del
-usuario y no la del proxy, arranca uvicorn con:
-
-```bash
-uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips='*'
-```
-
-`--forwarded-allow-ips='*'` solo es seguro si la API **no** es accesible directamente, sino solo a
-través del proxy de la plataforma (lo normal en Render y Railway).
+Vercel y Railway ponen proxies delante de la API. Para que el límite por IP vea la IP del usuario y no
+la del proxy, uvicorn arranca con `--proxy-headers --forwarded-allow-ips='*'` (ya lo hace
+`backend/Dockerfile`). Vercel reescribe `X-Forwarded-For` con la IP real; quien llame directamente al
+dominio de Railway podría falsearla, pero sigue valiendo el límite por correo.
 
 ## Desarrollo local
 
@@ -109,6 +110,7 @@ aparece en la terminal de la API.
 
 ## Pendiente
 
-- Elegir proveedor de correo y verificar el dominio remitente (SPF/DKIM).
+- Verificar en Resend el dominio remitente (SPF/DKIM). Hasta entonces solo se puede enviar desde
+  `onboarding@resend.dev` a la dirección de la cuenta de Resend (docs/DESPLIEGUE.md).
 - Volcar a la cuenta las palas guardadas y los avisos que hoy viven en el navegador (`lib/cuenta.ts`),
   cuando el catálogo esté en la base de datos.

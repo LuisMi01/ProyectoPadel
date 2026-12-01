@@ -9,7 +9,8 @@ Idioma del código, comentarios, commits y UI: **español**.
 ```
 frontend/   Astro + Preact + TypeScript. Web estática (dist/). Despliegue previsto: Vercel (`vercel.json` en la raíz).
             wrangler.jsonc es la configuración anterior para Cloudflare Workers.
-backend/    Python 3.13 + FastAPI + Pydantic + SQLAlchemy 2 + psycopg 3 + Alembic. Despliegue previsto: Render.
+backend/    Python 3.13 + FastAPI + Pydantic + SQLAlchemy 2 + psycopg 3 + Alembic. Despliegue: Railway
+            (`backend/Dockerfile`; la web lo llama por `/api` a través de Vercel: docs/DESPLIEGUE.md).
 docs/       GITFLOW.md y documentación.
 scripts/    flow.sh (gitflow sin dependencias).
 .claude/   agentes de Claude Code (gitflow, code-reviewer, pr-reviewer): fuente única.
@@ -56,8 +57,9 @@ Ciclo de una petición: uvicorn → FastAPI (router) → Pydantic (`schemas.py`)
 - `GET /tienda/{oferta_id}` registra el clic y redirige con el enlace de afiliado de la tienda; el id
   del clic viaja como SubID.
 - Acceso sin contraseña (docs/ACCESO.md): `token_acceso` (enlace por correo) → `sesion` en cookie
-  httpOnly. Crear cuenta e iniciar sesión son el mismo paso. Solo se guardan hashes. Correo por SMTP
-  (`core/correo.py`); en local se escribe en la terminal.
+  httpOnly. Crear cuenta e iniciar sesión son el mismo paso. Solo se guardan hashes. Correo con la API
+  de Resend o por SMTP (`core/correo.py`; Railway bloquea SMTP en Free/Hobby); en local se escribe en
+  la terminal. `core/proxy.py`: barra final indiferente y `Cache-Control: no-store` tras el proxy.
 
 ### Frontend (`frontend/src/`)
 
