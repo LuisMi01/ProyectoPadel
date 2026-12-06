@@ -3,17 +3,17 @@
 from sqlalchemy.orm import Session
 
 from app.domain.afiliacion import enlace_afiliado
-from app.models import Oferta, RecClick, Recomendacion
+from app.models import Oferta, OrigenClic, RecClick, Recomendacion
 
 
 def registrar_salida(
     db: Session,
     oferta_id: int,
-    recomendacion_id: int | None,
-    posicion: int | None,
-    origen: str,
+    origen: OrigenClic,
+    recomendacion_id: int | None = None,
+    posicion: int | None = None,
 ) -> str | None:
-    """Devuelve la URL a la que redirigir, o None si la oferta no existe."""
+    """Guarda el clic y devuelve la URL de destino, o None si la oferta no existe."""
     oferta = db.get(Oferta, oferta_id)
     if oferta is None:
         return None
@@ -27,9 +27,14 @@ def registrar_salida(
         posicion=posicion,
     )
     db.add(clic)
-    db.flush()
+    db.flush()  # necesitamos clic.id como subid del enlace
+    tienda = oferta.tienda
     url = enlace_afiliado(
-        oferta.url, oferta.tienda.plantilla_enlace, oferta.tienda.id_afiliado, str(clic.id)
+        oferta.url,
+        tienda.plantilla_enlace,
+        tienda.id_afiliado,
+        str(clic.id),
+        tienda.parametro_subid,
     )
     db.commit()
     return url

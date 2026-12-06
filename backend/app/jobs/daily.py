@@ -14,17 +14,21 @@ from typing import Any
 import httpx
 from sqlalchemy import delete, func, select
 from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.orm import Session
 
 from app.adapters.feeds import FuenteFeedHTTP
 from app.adapters.llm import ExtractorFichasClaude
 from app.core.config import get_settings
 from app.db.session import SessionLocal
 from app.models import (
+    EstadoRevision,
     Evento,
     Importacion,
     MetricaDiaria,
+    ProductoFeed,
     RecClick,
     Recomendacion,
+    RevisionPendiente,
     Sesion,
     Tienda,
     TokenAcceso,
@@ -212,16 +216,33 @@ def aggregate_metrics() -> dict[str, Any]:
 
 def cleanup() -> dict[str, Any]:
     """Borra sesiones y enlaces de acceso caducados y los feeds en bruto antiguos."""
-    ajustes = get_settings()
-    ahora = datetime.now(UTC)
     with SessionLocal() as db:
-        sesiones = db.execute(delete(Sesion).where(Sesion.expira < ahora)).rowcount
-        tokens = db.execute(delete(TokenAcceso).where(TokenAcceso.expira < ahora)).rowcount
-        # Al borrar la importación se borran sus productos y revisiones (ON DELETE CASCADE).
-        importaciones = db.execute(
-            delete(Importacion).where(
-                Importacion.fecha < ahora - timedelta(days=ajustes.staging_dias)
-            )
-        ).rowcount
+        borrados = limpiar(db, datetime.now(UTC), get_settings().staging_dias)
         db.commit()
+    return borrados
+
+
+def limpiar(db: Session, ahora: datetime, dias_en_bruto: int = 30) -> dict[str, int]:
+    """Hace la limpieza sin confirmar la transacción (para poder probarla)."""
+    sesiones = db.execute(delete(Sesion).where(Sesion.expira < ahora)).rowcount
+    tokens = db.execute(delete(TokenAcceso).where(TokenAcceso.expira < ahora)).rowcount
+
+    # Una importación antigua se conserva mientras tenga productos por revisar: si no,
+    # la revisión desaparecería antes de que alguien la mire. El borrado arrastra sus
+    # producto_feed y revision_pendiente (ON DELETE CASCADE).
+    con_revision_abierta = (
+        select(ProductoFeed.id)
+        .join(RevisionPendiente)
+        .where(
+            ProductoFeed.importacion_id == Importacion.id,
+            RevisionPendiente.estado == EstadoRevision.PENDIENTE,
+        )
+        .exists()
+    )
+    importaciones = db.execute(
+        delete(Importacion).where(
+            Importacion.fecha < ahora - timedelta(days=dias_en_bruto),
+            ~con_revision_abierta,
+        )
+    ).rowcount
     return {"sesiones": sesiones, "tokens": tokens, "importaciones": importaciones}

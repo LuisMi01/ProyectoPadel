@@ -34,7 +34,7 @@ export const comoGanamosDinero: PaginaTexto = {
     {
       tipo: "p",
       texto:
-        "Los botones «Ir a la tienda» son enlaces de afiliado. Cuando pulsas uno y acabas comprando, la tienda sabe que llegaste desde palaideal y nos paga un porcentaje de la venta. Ese porcentaje sale del margen de la tienda: el precio que pagas es el mismo que si hubieras entrado por tu cuenta.",
+        "Los botones «Ir a la tienda» son enlaces de afiliado. Cuando pulsas uno y acabas comprando, la tienda sabe que llegaste desde MiPala y nos paga un porcentaje de la venta. Ese porcentaje sale del margen de la tienda: el precio que pagas es el mismo que si hubieras entrado por tu cuenta.",
     },
     {
       tipo: "p",
@@ -303,21 +303,21 @@ export const paginasLegales: PaginaTexto[] = [
         cabecera: ["Nombre", "Para qué sirve", "Duración"],
         filas: [
           ["sesion (cookie)", "Mantener tu sesión si accedes con tu correo", "30 días"],
-          ["palaideal:sesion", "Recordar en este navegador que ya has accedido", "Hasta que cierres sesión"],
-          ["palaideal:encuesta", "Retomar un cuestionario a medias (sin el dato de molestias)", "Hasta que lo termines"],
+          ["mipala:sesion", "Recordar en este navegador que ya has accedido", "Hasta que cierres sesión"],
+          ["mipala:encuesta", "Retomar un cuestionario a medias (sin el dato de molestias)", "Hasta que lo termines"],
           [
-            "palaideal:respuestas",
+            "mipala:respuestas",
             "Mostrar la recomendación del cuestionario que acabas de hacer",
             "Hasta que cierres la pestaña",
           ],
           [
-            "palaideal:rec-servidor",
+            "mipala:rec-servidor",
             "No registrar dos veces la misma recomendación si recargas la página",
             "Hasta que cierres la pestaña",
           ],
-          ["palaideal:guardadas", "Tus palas guardadas", "Hasta que las borres"],
-          ["palaideal:alertas", "Tus avisos de precio", "Hasta que los borres"],
-          ["palaideal:historial", "Tus recomendaciones anteriores (sin el dato de molestias)", "Hasta que las borres"],
+          ["mipala:guardadas", "Tus palas guardadas", "Hasta que las borres"],
+          ["mipala:alertas", "Tus avisos de precio", "Hasta que los borres"],
+          ["mipala:historial", "Tus recomendaciones anteriores (sin el dato de molestias)", "Hasta que las borres"],
         ],
       },
       { tipo: "h2", texto: "Cómo borrarlo" },

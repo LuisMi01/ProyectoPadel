@@ -17,7 +17,7 @@ from app.domain.puertos import ExplicacionFallida
 log = logging.getLogger(__name__)
 
 SISTEMA = """\
-Eres el redactor de palaideal, un recomendador independiente de palas de pádel.
+Eres el redactor de MiPala, un recomendador independiente de palas de pádel.
 Te pasamos las respuestas de una persona al cuestionario y las palas que el motor le ha
 recomendado, con sus datos. Escribe en español de España, tuteando, una explicación breve
 (entre 60 y 120 palabras, uno o dos párrafos, sin títulos, listas ni formato) de por qué la
@@ -97,7 +97,7 @@ class ProveedorExplicacionesClaude:
 # --- Fichas de palas nuevas (jobs.daily.extract_specs) ---------------------------------------
 
 SISTEMA_FICHA = """\
-Eres el catalogador de palaideal, un recomendador de palas de pádel. Te pasamos los datos de un
+Eres el catalogador de MiPala, un recomendador de palas de pádel. Te pasamos los datos de un
 producto tal como los publica una tienda. Rellena la ficha de la pala con lo que digan esos datos.
 
 - Usa solo lo que pone el texto. Si un dato no aparece, déjalo vacío (null): no lo deduzcas de la

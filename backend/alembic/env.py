@@ -21,14 +21,20 @@ from app.db.base import Base  # noqa: E402
 config.set_main_option("sqlalchemy.url", get_settings().database_url)
 target_metadata = Base.metadata
 
-# Esquemas del proyecto: `public` (datos limpios) y `staging` (feeds sin normalizar).
+# Esquemas que gestiona Alembic: public (datos limpios) y staging (catálogos en bruto).
 ESQUEMAS = {None, "public", "staging"}
 
 
-def include_name(name: str | None, type_: str, parent_names: dict) -> bool:
-    """Autogenerate solo mira los esquemas del proyecto."""
-    return name in ESQUEMAS if type_ == "schema" else True
+def incluir(nombre, tipo, _padre):
+    """Ignora cualquier otro esquema que exista en la base de datos."""
+    return nombre in ESQUEMAS if tipo == "schema" else True
 
+
+OPCIONES = {
+    "target_metadata": target_metadata,
+    "include_schemas": True,
+    "include_name": incluir,
+}
 
 # other values from the config, defined by the needs of env.py,
 # can be acquired:
@@ -51,10 +57,8 @@ def run_migrations_offline() -> None:
     url = config.get_main_option("sqlalchemy.url")
     context.configure(
         url=url,
-        target_metadata=target_metadata,
-        include_schemas=True,
-        include_name=include_name,
         literal_binds=True,
+        **OPCIONES,
         dialect_opts={"paramstyle": "named"},
     )
 
@@ -76,12 +80,7 @@ def run_migrations_online() -> None:
     )
 
     with connectable.connect() as connection:
-        context.configure(
-            connection=connection,
-            target_metadata=target_metadata,
-            include_schemas=True,
-            include_name=include_name,
-        )
+        context.configure(connection=connection, **OPCIONES)
 
         with context.begin_transaction():
             context.run_migrations()

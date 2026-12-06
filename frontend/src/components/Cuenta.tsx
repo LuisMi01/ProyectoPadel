@@ -20,6 +20,7 @@ import {
   borrarCuenta,
   borrarDatosLocales,
   cerrarSesion,
+  cerrarTodasLasSesiones,
   eliminarAlerta,
   eliminarDelHistorial,
   historial,
@@ -50,7 +51,7 @@ function AvisoSinCuenta({ texto }: { texto: string }) {
   if (conSesion) return null;
   return (
     <p class="cta-aviso">
-      <Icono nombre="info" tamano={20} color="#1747C9" />
+      <Icono nombre="info" tamano={20} color="var(--azul)" />
       <span>
         {texto}{" "}
         <a class="lnk lnk-azul" href={rutas.acceso}>
@@ -78,6 +79,17 @@ export function PanelPerfil() {
     setOcupado(true);
     await cerrarSesion().catch(() => {});
     location.reload();
+  }
+
+  async function salirDeTodos() {
+    setOcupado(true);
+    try {
+      await cerrarTodasLasSesiones();
+      location.reload();
+    } catch {
+      setOcupado(false);
+      setMensaje("No hemos podido cerrar las sesiones. Inténtalo de nuevo en unos minutos.");
+    }
   }
 
   async function borrarLaCuenta() {
@@ -118,6 +130,11 @@ export function PanelPerfil() {
             <button type="button" class="btn btn-m btn-contorno" onClick={salir} disabled={ocupado}>
               Cerrar sesión
             </button>
+            {estado.tipo === "activa" && (
+              <button type="button" class="lnk" onClick={salirDeTodos} disabled={ocupado}>
+                Cerrar sesión en todos los dispositivos
+              </button>
+            )}
             {confirmar === "cuenta" ? (
               <span class="cta-confirmar pop" role="alert">
                 <span>Se borran tu cuenta y lo guardado en este navegador.</span>
@@ -138,8 +155,7 @@ export function PanelPerfil() {
       ) : (
         <div class="cta-sesion invitado dk">
           <div class="quien">
-            <span class="kicker">Sin cuenta</span>
-            <h2 class="titulo">Estás usando palaideal sin registrarte.</h2>
+            <h2 class="titulo">Estás usando MiPala sin registrarte.</h2>
             <p>
               Lo que guardas se queda en este navegador. Si accedes con tu correo podremos escribirte cuando baje el
               precio de una pala.
@@ -147,7 +163,6 @@ export function PanelPerfil() {
           </div>
           <a class="btn btn-l btn-lima" href={rutas.acceso}>
             Acceder con tu correo
-            <Icono nombre="flecha" tamano={20} grosor={2.4} class="arr" />
           </a>
         </div>
       )}
@@ -232,7 +247,6 @@ export function ListaGuardadas() {
       >
         <a class="btn btn-l btn-azul" href={rutas.encuesta}>
           Hacer el cuestionario
-          <Icono nombre="flecha" tamano={20} grosor={2.4} class="arr" />
         </a>
         <a class="lnk lnk-azul lnk-alto" href={rutas.palas}>
           Ver todas las palas
@@ -323,7 +337,6 @@ export function ListaAlertas() {
       >
         <a class="btn btn-l btn-azul" href={rutas.palas}>
           Ver todas las palas
-          <Icono nombre="flecha" tamano={20} grosor={2.4} class="arr" />
         </a>
         <a class="lnk lnk-azul lnk-alto" href={rutas.palasGuardadas}>
           Ir a mis palas guardadas
@@ -373,7 +386,6 @@ function FilaHistorial({ entrada }: { entrada: EntradaHistorial }) {
       <div class="acciones">
         <a class="btn btn-m btn-tinta" href={rutas.recomendacionGuardada(entrada.id)}>
           Ver recomendación
-          <Icono nombre="flecha" tamano={18} grosor={2.4} class="arr" />
         </a>
         <button type="button" class="lnk" onClick={() => eliminarDelHistorial(entrada.id)}>
           Quitar del historial
@@ -397,7 +409,6 @@ export function ListaHistorial() {
       >
         <a class="btn btn-l btn-azul" href={rutas.encuesta}>
           Hacer el cuestionario
-          <Icono nombre="flecha" tamano={20} grosor={2.4} class="arr" />
         </a>
       </Vacio>
     );

@@ -1,12 +1,11 @@
 /** Isla de /acceso/verificar/: canjea el token del enlace por una sesión. */
 import { useEffect, useState } from "preact/hooks";
 
-import Icono from "@/components/Icono";
 import { ErrorApi } from "@/lib/api";
 import { verificarEnlace } from "@/lib/cuenta";
 import { rutas } from "@/lib/rutas";
 
-type Fallo = "sin-token" | "caducado" | "sin-conexion";
+type Fallo = "sin-token" | "caducado" | "sin-conexion" | "sin-sesion";
 type Estado = "verificando" | "dentro" | Fallo;
 
 const TEXTOS: Record<Fallo, { titulo: string; texto: string }> = {
@@ -23,6 +22,13 @@ const TEXTOS: Record<Fallo, { titulo: string; texto: string }> = {
     titulo: "No hemos podido comprobar el enlace.",
     texto: "No hay conexión con el servidor ahora mismo. Vuelve a abrir el enlace dentro de unos minutos.",
   },
+  // El enlace era bueno, pero después /perfil no reconoce la sesión: el navegador no ha guardado
+  // la cookie (cookies bloqueadas, o web y API en sitios distintos: docs/DESPLIEGUE.md).
+  "sin-sesion": {
+    titulo: "El enlace es bueno, pero no hemos podido abrir tu sesión.",
+    texto:
+      "Tu navegador no ha guardado la sesión. Suele pasar si bloquea las cookies de este sitio. Permítelas y pide otro enlace: este ya se ha usado.",
+  },
 };
 
 export default function VerificarAcceso() {
@@ -35,7 +41,11 @@ export default function VerificarAcceso() {
       return;
     }
     verificarEnlace(token)
-      .then(() => {
+      .then((sesion) => {
+        if (!sesion) {
+          setEstado("sin-sesion");
+          return;
+        }
         setEstado("dentro");
         location.replace(rutas.cuenta);
       })
@@ -45,7 +55,6 @@ export default function VerificarAcceso() {
   if (estado === "verificando" || estado === "dentro") {
     return (
       <div class="verificar" role="status">
-        <p class="kicker">Acceso</p>
         <h1 class="titulo">{estado === "dentro" ? "Ya estás dentro." : "Comprobando tu enlace…"}</h1>
         <p class="lead">
           {estado === "dentro" ? "Te llevamos a tu cuenta." : "Es solo un momento. No cierres esta pestaña."}
@@ -57,13 +66,11 @@ export default function VerificarAcceso() {
   const { titulo, texto } = TEXTOS[estado];
   return (
     <div class="verificar" role="alert">
-      <p class="kicker">Acceso</p>
       <h1 class="titulo">{titulo}</h1>
       <p class="lead">{texto}</p>
       <div class="acciones">
         <a class="btn btn-l btn-azul" href={rutas.acceso}>
           Pedir otro enlace
-          <Icono nombre="flecha" tamano={20} grosor={2.4} class="arr" />
         </a>
         <a class="lnk lnk-azul lnk-alto" href={rutas.inicio}>
           Volver al inicio

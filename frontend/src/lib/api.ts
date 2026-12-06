@@ -13,6 +13,21 @@ export const API_URL: string | null = configurada || (import.meta.env.DEV ? "htt
 /** false cuando la web se ha desplegado sin backend. */
 export const hayApi = API_URL !== null;
 
+/**
+ * URL de una ruta de la API, siempre con barra final (antes de la consulta, si la hay).
+ *
+ * La web se publica con barra final en todas las URL (trailingSlash). Con PUBLIC_API_URL=/api, una
+ * ruta sin barra la atiende la web antes que el proxy: Astro responde 404 en desarrollo y Vercel
+ * redirige (308) en producción. La API acepta las dos formas (backend/app/core/proxy.py).
+ */
+export function urlApi(ruta: string): string {
+  if (!API_URL) throw new ErrorApi(0, "API no configurada");
+  const corte = ruta.indexOf("?");
+  const camino = corte < 0 ? ruta : ruta.slice(0, corte);
+  const consulta = corte < 0 ? "" : ruta.slice(corte);
+  return `${API_URL}${camino.endsWith("/") ? camino : `${camino}/`}${consulta}`;
+}
+
 const ESPERA_MS = 20_000;
 
 export class ErrorApi extends Error {
@@ -34,7 +49,7 @@ export async function api<T>(ruta: string, init: RequestInit = {}): Promise<T> {
 
   let res: Response;
   try {
-    res = await fetch(`${API_URL}${ruta}`, {
+    res = await fetch(urlApi(ruta), {
       ...init,
       credentials: "include",
       headers: { "Content-Type": "application/json", ...init.headers },

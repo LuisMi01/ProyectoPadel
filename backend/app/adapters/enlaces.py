@@ -11,7 +11,7 @@ class ComprobadorEnlacesHTTP:
         self._cliente = httpx.Client(
             follow_redirects=True,
             timeout=espera,
-            headers={"User-Agent": "palaideal-check-links/1.0"},
+            headers={"User-Agent": "mipala-check-links/1.0"},
         )
 
     def codigo(self, url: str) -> int | None:

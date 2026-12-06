@@ -1,18 +1,20 @@
 # ProyectoPadel — guía para agentes
 
 Recomendador de palas de pádel: encuesta → recomendación → enlace a tienda (afiliación).
-La marca de cara al público es **palaideal** (`frontend/src/lib/sitio.ts`).
+La marca de cara al público es **MiPala** (`frontend/src/lib/sitio.ts`).
 Idioma del código, comentarios, commits y UI: **español**.
 
 ## Estructura
 
 ```
-frontend/   Astro + Preact + TypeScript. Web estática (dist/). Despliegue previsto: Vercel (vercel.json).
+frontend/   Astro + Preact + TypeScript. Web estática (dist/). Despliegue previsto: Vercel (`vercel.json` en la raíz).
             wrangler.jsonc es la configuración anterior para Cloudflare Workers.
-backend/    Python 3.13 + FastAPI + Pydantic + SQLAlchemy 2 + psycopg 3 + Alembic. Despliegue previsto: Render.
+backend/    Python 3.13 + FastAPI + Pydantic + SQLAlchemy 2 + psycopg 3 + Alembic. Despliegue: Railway
+            (`backend/Dockerfile`; la web lo llama por `/api` a través de Vercel: docs/DESPLIEGUE.md).
 docs/       GITFLOW.md y documentación.
 scripts/    flow.sh (gitflow sin dependencias).
-.Codex/    agentes: gitflow, code-reviewer.
+.claude/   agentes de Claude Code (gitflow, code-reviewer, pr-reviewer): fuente única.
+.codex/    los mismos agentes para Codex, generados con scripts/sincronizar-agentes.py.
 ```
 
 Los cuatro diseños de referencia (portada, cuestionario, recomendación y ficha) están fuera del repo,
@@ -37,7 +39,9 @@ Ciclo de una petición: uvicorn → FastAPI (router) → Pydantic (`schemas.py`)
   enlace de afiliado.
 - `adapters/`: catálogo en PostgreSQL y en el formato JSON del frontend, Claude (explicaciones),
   feeds por HTTP (CSV/JSON) y email (pendiente).
-- `models/`: tablas de los esquemas `public` y `staging` (feeds sin normalizar).
+- `models/`: tablas en dos esquemas de PostgreSQL (docs/BASE_DE_DATOS.md): `public` (catálogo,
+  usuarios, recomendaciones, `vocab_map`, analítica y `job_run`) y `staging` (catálogos de tiendas
+  en bruto: `staging.py`).
 - `semillas/`: catálogo de ejemplo de la web (mismos ids). `python -m app.semillas` lo carga en la BD.
 - `jobs/`: crons `python -m app.jobs daily|weekly|monthly [--solo tarea]`. Cada ejecución queda en
   `job_run`; lo que ya salió bien en su periodo no se repite.
@@ -52,7 +56,10 @@ Ciclo de una petición: uvicorn → FastAPI (router) → Pydantic (`schemas.py`)
   (protegido con `X-Token-Interno` si hay `TOKEN_INTERNO`).
 - `GET /tienda/{oferta_id}` registra el clic y redirige con el enlace de afiliado de la tienda; el id
   del clic viaja como SubID.
-- Acceso sin contraseña: `token_acceso` (enlace por email) → `sesion` en cookie httpOnly. Solo se guardan hashes.
+- Acceso sin contraseña (docs/ACCESO.md): `token_acceso` (enlace por correo) → `sesion` en cookie
+  httpOnly. Crear cuenta e iniciar sesión son el mismo paso. Solo se guardan hashes. Correo con la API
+  de Resend o por SMTP (`core/correo.py`; Railway bloquea SMTP en Free/Hobby); en local se escribe en
+  la terminal. `core/proxy.py`: barra final indiferente y `Cache-Control: no-store` tras el proxy.
 
 ### Frontend (`frontend/src/`)
 
@@ -101,6 +108,9 @@ Control de aplicaciones: usa `uv run python -m <herramienta>`.
 ## Reglas
 
 - Gitflow obligatorio (docs/GITFLOW.md): nada directo a `main`/`develop`; Conventional Commits.
+  Ramas `feature/<tema>`; el PR necesita los checks **CI** y **Reglas del PR** y 1 aprobación humana.
+  Un agente puede abrir PRs, pero nunca los aprueba ni los fusiona.
+- Los agentes se editan solo en `.claude/agents/`; después `python scripts/sincronizar-agentes.py`.
 - Cambios en `models/` ⇒ migración Alembic en el mismo PR.
 - Nunca guardar datos de salud, tokens en claro ni secretos en el repo o en variables `PUBLIC_*`.
 - Antes de dar algo por terminado: lint + tests backend y `npm run build` frontend.

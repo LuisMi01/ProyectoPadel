@@ -157,6 +157,13 @@ def test_enlace_afiliado_sin_plantilla_es_la_url():
     assert enlace_afiliado("https://tienda.es/pala", None, None, "42") == "https://tienda.es/pala"
 
 
+def test_enlace_afiliado_sin_plantilla_con_parametro_subid():
+    sin_query = enlace_afiliado("https://tienda.es/pala", None, None, "42", "clickref")
+    con_query = enlace_afiliado("https://tienda.es/pala?c=1", None, None, "42", "clickref")
+    assert sin_query == "https://tienda.es/pala?clickref=42"
+    assert con_query == "https://tienda.es/pala?c=1&clickref=42"
+
+
 # --- Histórico ------------------------------------------------------------------------------
 
 

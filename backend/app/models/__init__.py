@@ -13,17 +13,27 @@ from app.models.recomendaciones import (
     Comision,
     ExplicacionCache,
     Feedback,
+    OrigenClic,
     RecClick,
     Recomendacion,
     RecShown,
 )
 from app.models.sistema import Evento, JobRun, MetricaDiaria
-from app.models.staging import Importacion, ProductoFeed, RevisionPendiente
+from app.models.staging import (
+    EstadoImportacion,
+    EstadoRevision,
+    Importacion,
+    MotivoRevision,
+    ProductoFeed,
+    RevisionPendiente,
+)
 from app.models.usuarios import AlertaPrecio, PalaGuardada, Sesion, TokenAcceso, Usuario
 
 __all__ = [
     "AlertaPrecio",
     "Comision",
+    "EstadoImportacion",
+    "EstadoRevision",
     "Evento",
     "ExplicacionCache",
     "FamiliaModelo",
@@ -32,7 +42,9 @@ __all__ = [
     "JobRun",
     "MetricaDiaria",
     "Modelo",
+    "MotivoRevision",
     "Oferta",
+    "OrigenClic",
     "PalaGuardada",
     "PrecioHistorico",
     "ProductoFeed",

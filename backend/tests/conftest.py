@@ -1,9 +1,9 @@
 """Base de datos de pruebas.
 
 Los tests que piden el fixture `db` o `cliente` usan una base aparte (`padel_test` en el
-PostgreSQL de docker compose), con las migraciones aplicadas. Cada test corre dentro de una
-transacción que se deshace al terminar, así que no deja datos. Si no hay PostgreSQL (por ejemplo,
-en la CI), esos tests se saltan.
+PostgreSQL de docker compose, o la de TEST_DATABASE_URL), que se crea y se migra sola. Cada test
+corre dentro de una transacción que se deshace al terminar, así que no deja datos. Si no hay
+PostgreSQL (por ejemplo, Docker apagado), esos tests se saltan.
 """
 
 import os

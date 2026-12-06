@@ -63,9 +63,11 @@ class Tienda(Base):
 
     # Enlace de afiliado. La plantilla usa {url} (producto, codificada), {id_afiliado} y {subid}:
     #   https://www.awin1.com/cread.php?awinmid=123&awinaffid={id_afiliado}&clickref={subid}&ued={url}
-    # Sin plantilla, se enlaza directamente a la URL del producto.
+    # El subid identifica el clic (rec_click.id) para atribuir después la comisión. Sin plantilla
+    # se enlaza a la URL del producto y, si hay parametro_subid, se le añade ?<parametro>=<subid>.
     plantilla_enlace: Mapped[str | None] = mapped_column(String(2048))
     id_afiliado: Mapped[str | None] = mapped_column(String(100))
+    parametro_subid: Mapped[str | None] = mapped_column(String(50))
 
     # Feed de productos (jobs.daily.import_feed). `feed_campos` dice qué columna del feed es cada
     # dato nuestro: {"referencia": "aw_product_id", "titulo": "product_name", "precio":
@@ -118,20 +120,29 @@ class PrecioHistorico(Base):
 
 
 class VocabMap(Base):
-    """Traduce los términos de cada tienda a valores comunes ("Equilibrado" -> balance medio).
+    """Traduce los valores que envía cada tienda a uno único.
 
-    Sin tienda, la traducción vale para todas.
+    Ej.: campo="forma", valor_origen="round" -> valor="redonda". Con tienda_id NULL la
+    traducción vale para todas las tiendas; una fila con tienda_id tiene prioridad.
+    valor_origen se guarda normalizado (minúsculas, sin espacios sobrantes).
     """
 
     __tablename__ = "vocab_map"
     __table_args__ = (
+        # NULLS NOT DISTINCT (PostgreSQL 15+): solo una traducción genérica por campo y valor.
         UniqueConstraint(
-            "tienda_id", "campo", "valor_original", postgresql_nulls_not_distinct=True
+            "campo",
+            "valor_origen",
+            "tienda_id",
+            name="uq_vocab_map_campo_valor_tienda",
+            postgresql_nulls_not_distinct=True,
         ),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    tienda_id: Mapped[int | None] = mapped_column(ForeignKey("tienda.id", ondelete="CASCADE"))
     campo: Mapped[str] = mapped_column(String(50))
-    valor_original: Mapped[str] = mapped_column(String(200))
-    valor_normalizado: Mapped[str] = mapped_column(String(200))
+    valor_origen: Mapped[str] = mapped_column(String(200))
+    valor: Mapped[str] = mapped_column(String(100))
+    tienda_id: Mapped[int | None] = mapped_column(
+        ForeignKey("tienda.id", ondelete="CASCADE"), index=True
+    )
