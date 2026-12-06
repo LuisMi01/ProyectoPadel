@@ -49,8 +49,8 @@ Renombrar una rama que no sigue gitflow (GitHub no deja cambiar la rama de un PR
 
 ```bash
 git switch WebBack
-git branch -m feature/web-palaideal
-git push -u origin feature/web-palaideal
+git branch -m feature/web-mipala
+git push -u origin feature/web-mipala
 gh pr create --base develop --fill
 gh pr close <número del PR antiguo> --delete-branch
 ```

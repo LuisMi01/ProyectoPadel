@@ -39,7 +39,7 @@ jobs:
             echo
             echo '```bash'
             echo "git switch $ORIGEN"
-            echo "git branch -m feature/<tema>                # p. ej. feature/web-palaideal"
+            echo "git branch -m feature/<tema>                # p. ej. feature/web-mipala"
             echo "git push -u origin feature/<tema>"
             echo "gh pr create --base develop --fill          # PR nuevo"
             echo "gh pr close <número del PR antiguo> --delete-branch"
@@ -63,7 +63,7 @@ jobs:
             echo
             echo '```'
             echo "<tipo>(<ámbito>): <resumen en minúsculas>"
-            echo "feat(frontend): web de palaideal según los diseños"
+            echo "feat(frontend): web de MiPala según los diseños"
             echo '```'
             echo
             echo "Tipos: \`feat fix docs style refactor perf test build ci chore revert\`."

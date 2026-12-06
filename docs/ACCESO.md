@@ -56,7 +56,7 @@ Código: `app/services/acceso.py`, `app/api/routes/acceso.py`, `app/core/correo.
 | `WEB_URL` | `http://localhost:4321` | Base del enlace del correo. En producción, el dominio de la web. |
 | `CORS_ORIGINS` | `["http://localhost:4321"]` | Orígenes que pueden llamar a la API con cookie. Debe incluir `WEB_URL`. |
 | `CORREO_MODO` | `consola` | `consola` escribe el correo en el log (solo local); `resend` lo envía con la API HTTPS de Resend (la opción en Railway); `smtp` lo envía por SMTP. |
-| `CORREO_REMITENTE` | `palaideal <no-responder@palaideal.es>` | Remitente. El dominio debe estar verificado en el proveedor. |
+| `CORREO_REMITENTE` | `MiPala <no-responder@mipala.es>` | Remitente. El dominio debe estar verificado en el proveedor. |
 | `RESEND_API_KEY` | — | Clave de Resend (`re_…`) con `CORREO_MODO=resend`. |
 | `SMTP_HOST`, `SMTP_PUERTO`, `SMTP_USUARIO`, `SMTP_PASSWORD` | — / `587` | Datos del proveedor con `CORREO_MODO=smtp`. |
 | `SMTP_SEGURIDAD` | `starttls` | `starttls` (587), `ssl` (465) o `ninguno`. |
@@ -78,10 +78,10 @@ de la web. Con `SameSite=Lax`, solo viaja si la web y la API son el **mismo siti
 
 | Web | API | ¿Funciona? |
 |---|---|---|
-| `palaideal.vercel.app` | `palaideal.vercel.app/api` → Railway (*rewrite* de `vercel.json`) | ✓ la cookie es de la web (**montaje elegido**) |
+| `mipala.vercel.app` | `mipala.vercel.app/api` → Railway (*rewrite* de `vercel.json`) | ✓ la cookie es de la web (**montaje elegido**) |
 | `localhost:4321` | `localhost:4321/api` → `localhost:8000` (proxy de `astro.config.mjs`) | ✓ (desarrollo) |
-| `palaideal.es` | `api.palaideal.es` | ✓ mismo sitio |
-| `palaideal.vercel.app` | `palaideal-api.up.railway.app` | ✗ sitios distintos: la cookie no viaja |
+| `mipala.es` | `api.mipala.es` | ✓ mismo sitio |
+| `mipala.vercel.app` | `mipala-api.up.railway.app` | ✗ sitios distintos: la cookie no viaja |
 
 Por eso en producción `PUBLIC_API_URL=/api`. La otra salida, `COOKIE_SAMESITE=none` con la API en
 otro dominio, falla en Safari y en los navegadores que bloquean cookies de terceros. Pasos completos

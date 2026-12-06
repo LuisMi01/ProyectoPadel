@@ -27,14 +27,14 @@ class Settings(BaseSettings):
     # --- Acceso y sesión (docs/ACCESO.md) ----------------------------------------
     # URL pública de la web: el enlace del correo apunta a {web_url}/acceso/verificar/?token=…
     web_url: str = "http://localhost:4321"
-    nombre_web: str = "palaideal"
+    nombre_web: str = "MiPala"
     sesion_dias: int = 30
     token_acceso_minutos: int = 15
     # Enlaces que se pueden pedir en una hora para un mismo correo y desde una misma IP.
     # El límite por IP evita que alguien use la API para enviar correos a miles de direcciones.
     enlaces_por_hora: int = 5
     enlaces_por_hora_ip: int = 20
-    # Lax basta si la web y la API comparten dominio (palaideal.es y api.palaideal.es).
+    # Lax basta si la web y la API comparten dominio (mipala.es y api.mipala.es).
     # Si están en dominios distintos hace falta "none" (y HTTPS), pero muchos navegadores
     # bloquean esas cookies de terceros: mejor servir la API en un subdominio de la web.
     cookie_samesite: Literal["lax", "strict", "none"] = "lax"
@@ -46,7 +46,7 @@ class Settings(BaseSettings):
     #         Free, Trial y Hobby, Railway bloquea la salida por SMTP.
     # smtp: lo envía por SMTP (Railway Pro, u otro alojamiento).
     correo_modo: Literal["consola", "resend", "smtp"] = "consola"
-    correo_remitente: str = "palaideal <no-responder@palaideal.es>"
+    correo_remitente: str = "MiPala <no-responder@mipala.es>"
     resend_api_key: SecretStr = SecretStr("")
     smtp_host: str = ""
     smtp_puerto: int = 587

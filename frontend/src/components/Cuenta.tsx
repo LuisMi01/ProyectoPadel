@@ -155,7 +155,7 @@ export function PanelPerfil() {
       ) : (
         <div class="cta-sesion invitado dk">
           <div class="quien">
-            <h2 class="titulo">Estás usando palaideal sin registrarte.</h2>
+            <h2 class="titulo">Estás usando MiPala sin registrarte.</h2>
             <p>
               Lo que guardas se queda en este navegador. Si accedes con tu correo podremos escribirte cuando baje el
               precio de una pala.

@@ -70,7 +70,7 @@ def cargar(db: Session) -> dict[str, int]:
             oferta.precio = Decimal(str(o["precio"]))
             oferta.disponibilidad = o["disponibilidad"]
             # El catálogo de ejemplo no tiene URLs reales: se enlaza a la propia ficha.
-            oferta.url = o["url"] or f"https://palaideal.example/palas/{p['slug']}/"
+            oferta.url = o["url"] or f"https://mipala.example/palas/{p['slug']}/"
             db.add(oferta)
             db.flush()
 

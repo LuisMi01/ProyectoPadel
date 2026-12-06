@@ -12,7 +12,7 @@ import type { Respuestas } from "@/lib/encuesta";
 
 // sessionStorage: id de la API de cada recomendación ya registrada en esta pestaña, para no
 // registrarla otra vez al recargar la página.
-const CLAVE = "palaideal:rec-servidor";
+const CLAVE = "mipala:rec-servidor";
 
 function registradas(): Record<string, number> {
   try {

@@ -9,7 +9,7 @@ import { loadEnv } from "vite";
 
 /**
  * Dominio público, usado en las URL canónicas y de Open Graph.
- * 1. SITE_URL si se define (dominio propio, p. ej. https://palaideal.es).
+ * 1. SITE_URL si se define (dominio propio, p. ej. https://mipala.es).
  * 2. En Vercel, el dominio de producción del proyecto (también en las previews,
  *    para que las canónicas apunten siempre a producción).
  * 3. En local, el servidor de desarrollo.

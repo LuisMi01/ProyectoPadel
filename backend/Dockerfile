@@ -1,8 +1,8 @@
 # Imagen de la API para Railway (docs/DESPLIEGUE.md).
 # Railway la usa sola si el servicio tiene «Root Directory» = backend: no hace falta railway.json.
 #
-#   docker build -t palaideal-api backend
-#   docker run --rm -p 8000:8000 -e DATABASE_URL=… palaideal-api
+#   docker build -t mipala-api backend
+#   docker run --rm -p 8000:8000 -e DATABASE_URL=… mipala-api
 
 FROM python:3.13-slim
 

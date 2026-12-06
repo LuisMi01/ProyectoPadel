@@ -1,7 +1,7 @@
 # ProyectoPadel — guía para agentes
 
 Recomendador de palas de pádel: encuesta → recomendación → enlace a tienda (afiliación).
-La marca de cara al público es **palaideal** (`frontend/src/lib/sitio.ts`).
+La marca de cara al público es **MiPala** (`frontend/src/lib/sitio.ts`).
 Idioma del código, comentarios, commits y UI: **español**.
 
 ## Estructura

@@ -13,13 +13,13 @@ import { ErrorApi, api, borrar, post } from "@/lib/api";
 import { type Respuestas, sinSalud } from "@/lib/encuesta";
 
 const CLAVES = {
-  guardadas: "palaideal:guardadas",
-  alertas: "palaideal:alertas",
-  historial: "palaideal:historial",
-  sesion: "palaideal:sesion",
+  guardadas: "mipala:guardadas",
+  alertas: "mipala:alertas",
+  historial: "mipala:historial",
+  sesion: "mipala:sesion",
 } as const;
 
-const EVENTO_CAMBIO = "palaideal:cambio";
+const EVENTO_CAMBIO = "mipala:cambio";
 const MAX_HISTORIAL = 20;
 
 function leer<T>(clave: string, defecto: T): T {

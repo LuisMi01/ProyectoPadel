@@ -40,7 +40,7 @@ No hay que crear tablas: la API aplica las migraciones sola en cada despliegue.
    - *Deploy → Healthcheck Path*: `/internas/estado`.
    - *Region*: la misma que Postgres (EU West).
    - *Networking → Generate Domain*. Puedes editar el nombre antes de crearlo, p. ej.
-     `palaideal-api.up.railway.app`. **Apúntalo**: es el `<api>` de los pasos siguientes.
+     `mipala-api.up.railway.app`. **Apúntalo**: es el `<api>` de los pasos siguientes.
 3. *Variables → Raw Editor* y pega esto, cambiando lo que va entre `< >`:
 
    ```env
@@ -50,7 +50,7 @@ No hay que crear tablas: la API aplica las migraciones sola en cada despliegue.
    CORS_ORIGINS=["https://<web>.vercel.app"]
    CORREO_MODO=resend
    RESEND_API_KEY=<clave de Resend, empieza por re_>
-   CORREO_REMITENTE=palaideal <onboarding@resend.dev>
+   CORREO_REMITENTE=MiPala <onboarding@resend.dev>
    TOKEN_INTERNO=<cadena aleatoria larga>
    ```
 
@@ -73,9 +73,9 @@ No hay que crear tablas: la API aplica las migraciones sola en cada despliegue.
 2. **Para probar ya:** sin dominio verificado, Resend solo deja enviar desde `onboarding@resend.dev` y
    solo a la dirección con la que creaste la cuenta de Resend. Por eso `CORREO_REMITENTE` lleva ese
    remitente: pide el enlace con **tu** correo.
-3. **Para usuarios reales:** *Domains → Add Domain* (p. ej. `palaideal.es`), añade en el DNS los
+3. **Para usuarios reales:** *Domains → Add Domain* (p. ej. `mipala.es`), añade en el DNS los
    registros que indica (SPF y DKIM) y, cuando aparezca como verificado, cambia en Railway
-   `CORREO_REMITENTE=palaideal <no-responder@palaideal.es>`.
+   `CORREO_REMITENTE=MiPala <no-responder@mipala.es>`.
 
 ## 4. Vercel: web
 
@@ -135,14 +135,14 @@ El servidor de desarrollo reenvía `/api` a `http://localhost:8000` (`astro.conf
 Vercel en producción. Para probar la imagen de Railway tal cual:
 
 ```bash
-docker build -t palaideal-api backend
+docker build -t mipala-api backend
 docker run --rm -p 8000:8000 --network app_default -e ENTORNO=local \
-  -e DATABASE_URL=postgresql://padel:padel@db:5432/padel palaideal-api
+  -e DATABASE_URL=postgresql://padel:padel@db:5432/padel mipala-api
 ```
 
 ## Más adelante
 
-- **Dominio propio** (p. ej. `palaideal.es` en Vercel): cambia `WEB_URL` y `CORS_ORIGINS` en Railway.
+- **Dominio propio** (p. ej. `mipala.es` en Vercel): cambia `WEB_URL` y `CORS_ORIGINS` en Railway.
   El *rewrite* puede seguir igual.
 - **Tareas programadas** (`python -m app.jobs daily|weekly|monthly`): en Railway, otro servicio del
   mismo repositorio con *Root Directory* `backend`, las mismas variables, *Custom Start Command*

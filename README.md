@@ -1,7 +1,7 @@
 # ProyectoPadel
 
 Recomendador de palas de pádel: una encuesta corta, una recomendación personalizada y las mejores
-ofertas de cada pala. La marca de la web es **palaideal**.
+ofertas de cada pala. La marca de la web es **MiPala**.
 
 | Parte | Tecnología | Despliegue previsto |
 |---|---|---|
@@ -34,7 +34,7 @@ Pendiente en el backend: motor de recomendación, catálogo real (feeds de tiend
   5. Variables de entorno (opcionales):
      - `PUBLIC_API_URL`: `/api` (Vercel la reenvía a Railway con el *rewrite* de `vercel.json`). Sin
        ella la web se publica sin acceso por correo.
-     - `SITE_URL`: dominio propio (p. ej. `https://palaideal.es`). Sin ella, las canónicas usan el
+     - `SITE_URL`: dominio propio (p. ej. `https://mipala.es`). Sin ella, las canónicas usan el
        dominio `*.vercel.app` de producción del proyecto.
   - Solo se construye si el commit cambia algo en `frontend/` o en `vercel.json` (`ignoreCommand`).
 - **Backend y base de datos (Railway):** paso a paso en **[docs/DESPLIEGUE.md](docs/DESPLIEGUE.md)**.

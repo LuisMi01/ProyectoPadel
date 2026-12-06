@@ -41,7 +41,7 @@ def ajustes_resend(**cambios) -> Settings:
     datos = {
         "correo_modo": "resend",
         "resend_api_key": "re_prueba",
-        "correo_remitente": "palaideal <hola@palaideal.es>",
+        "correo_remitente": "MiPala <hola@mipala.es>",
     }
     return Settings(_env_file=None, **{**datos, **cambios})
 
@@ -64,7 +64,7 @@ def test_resend_envia_el_correo():
     assert str(peticion.url) == correo.RESEND_URL
     assert peticion.headers["authorization"] == "Bearer re_prueba"
     assert json.loads(peticion.content) == {
-        "from": "palaideal <hola@palaideal.es>",
+        "from": "MiPala <hola@mipala.es>",
         "to": ["ana@example.com"],
         "subject": "Tu enlace",
         "text": "Hola",
