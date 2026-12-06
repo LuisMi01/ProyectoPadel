@@ -13,7 +13,7 @@
 /* Hallmark · answered F20 · the guide shows one pala per shape, three cards in a two-column grid; moving the grid is layout, outside a polish */
 
 /*
- * Sistema de diseño de palaideal. Los valores salen de los cuatro diseños de
+ * Sistema de diseño de MiPala. Los valores salen de los cuatro diseños de
  * referencia (portada, cuestionario, recomendación y ficha).
  * Aquí viven los tokens y las piezas que se repiten; lo propio de cada página
  * está en su hoja (styles/*.css) o en el <style> del componente.

@@ -55,6 +55,29 @@ const canonica = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:description" content={descripcion} />
     <meta property="og:url" content={canonica} />
     <meta property="og:locale" content="es_ES" />
+    <script is:inline>
+      // Cambio de marca (palaideal → MiPala): lo que el navegador guardó con las claves antiguas
+      // pasa a las nuevas, para que nadie pierda sus palas, avisos, historial o sesión. Va en el
+      // <head> para ejecutarse antes que cualquier isla. Cada almacén se queda en el suyo: lo de
+      // sessionStorage (como el dato de molestias) no pasa nunca a localStorage.
+      // Se puede quitar cuando ya no quede nadie con datos de antes del cambio.
+      try {
+        for (const almacen of [localStorage, sessionStorage]) {
+          const antiguas = [];
+          for (let i = 0; i < almacen.length; i++) {
+            const clave = almacen.key(i);
+            if (clave && clave.startsWith("palaideal:")) antiguas.push(clave);
+          }
+          for (const clave of antiguas) {
+            const nueva = "mipala:" + clave.slice("palaideal:".length);
+            if (almacen.getItem(nueva) === null) almacen.setItem(nueva, almacen.getItem(clave));
+            almacen.removeItem(clave);
+          }
+        }
+      } catch {
+        /* sin almacenamiento (modo privado estricto): no hay nada que migrar */
+      }
+    </script>
     <slot name="head" />
   </head>
   <body>
@@ -77,7 +100,7 @@ const canonica = new URL(Astro.url.pathname, Astro.site);
     <script is:inline define:vars={{ cuenta: rutas.cuenta }}>
       // Si ya hay una sesión recordada, «Acceder» pasa a ser «Mi cuenta».
       try {
-        if (localStorage.getItem("palaideal:sesion")) {
+        if (localStorage.getItem("mipala:sesion")) {
           for (const enlace of document.querySelectorAll("[data-acceso]")) {
             enlace.textContent = "Mi cuenta";
             enlace.setAttribute("href", cuenta);

@@ -415,8 +415,8 @@ export function perfilOrientativo(r: Respuestas, salud: Salud = SIN_SALUD): Perf
 // SALUD: la respuesta de molestias y su detalle no salen de sessionStorage.
 // El progreso guardado (localStorage) y el historial no los incluyen nunca.
 
-const CLAVE_PROGRESO = "palaideal:encuesta";
-const CLAVE_FINAL = "palaideal:respuestas";
+const CLAVE_PROGRESO = "mipala:encuesta";
+const CLAVE_FINAL = "mipala:respuestas";
 
 /** Quita el dato de salud de unas respuestas. */
 export function sinSalud(r: Respuestas): Respuestas {

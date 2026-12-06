@@ -3,7 +3,7 @@
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import SecretStr
+from pydantic import SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -14,26 +14,40 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+psycopg://padel:padel@localhost:5432/padel"
     cors_origins: list[str] = ["http://localhost:4321"]
 
+    @field_validator("database_url")
+    @classmethod
+    def _driver_psycopg(cls, url: str) -> str:
+        """Railway (y casi todos los proveedores) dan la URL como postgresql://… o postgres://…;
+        SQLAlchemy usaría entonces psycopg2, que no está instalado. Se fuerza psycopg 3."""
+        for prefijo in ("postgres://", "postgresql://"):
+            if url.startswith(prefijo):
+                return "postgresql+psycopg://" + url.removeprefix(prefijo)
+        return url
+
     # --- Acceso y sesión (docs/ACCESO.md) ----------------------------------------
     # URL pública de la web: el enlace del correo apunta a {web_url}/acceso/verificar/?token=…
     web_url: str = "http://localhost:4321"
-    nombre_web: str = "palaideal"
+    nombre_web: str = "MiPala"
     sesion_dias: int = 30
     token_acceso_minutos: int = 15
     # Enlaces que se pueden pedir en una hora para un mismo correo y desde una misma IP.
     # El límite por IP evita que alguien use la API para enviar correos a miles de direcciones.
     enlaces_por_hora: int = 5
     enlaces_por_hora_ip: int = 20
-    # Lax basta si la web y la API comparten dominio (palaideal.es y api.palaideal.es).
+    # Lax basta si la web y la API comparten dominio (mipala.es y api.mipala.es).
     # Si están en dominios distintos hace falta "none" (y HTTPS), pero muchos navegadores
     # bloquean esas cookies de terceros: mejor servir la API en un subdominio de la web.
     cookie_samesite: Literal["lax", "strict", "none"] = "lax"
     cookie_dominio: str | None = None
 
     # --- Correo ---------------------------------------------------------------------
-    # consola: escribe el correo en el log (desarrollo). smtp: lo envía de verdad.
-    correo_modo: Literal["consola", "smtp"] = "consola"
-    correo_remitente: str = "palaideal <no-responder@palaideal.es>"
+    # consola: escribe el correo en el log (desarrollo).
+    # resend: lo envía con la API HTTPS de Resend. Es la opción para Railway: en los planes
+    #         Free, Trial y Hobby, Railway bloquea la salida por SMTP.
+    # smtp: lo envía por SMTP (Railway Pro, u otro alojamiento).
+    correo_modo: Literal["consola", "resend", "smtp"] = "consola"
+    correo_remitente: str = "MiPala <no-responder@mipala.es>"
+    resend_api_key: SecretStr = SecretStr("")
     smtp_host: str = ""
     smtp_puerto: int = 587
     smtp_usuario: str = ""

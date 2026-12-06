@@ -147,10 +147,10 @@ export default function Encuesta() {
     <>
       <header class="enc-cab">
         <div class="contenedor enc-cab-dentro">
-          <a href={rutas.inicio} class="logo claro" aria-label="palaideal, ir al inicio">
+          <a href={rutas.inicio} class="logo claro" aria-label="MiPala, ir al inicio">
             <span class="punto" aria-hidden="true" />
             <span>
-              pala<span class="fino">ideal</span>
+              <span class="fino">Mi</span>Pala
             </span>
           </a>
           <div class="enc-progreso">

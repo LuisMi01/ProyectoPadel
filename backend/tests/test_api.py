@@ -66,7 +66,7 @@ def test_peticion_desde_otra_web_se_rechaza():
 def test_correo_de_acceso_escapa_el_html():
     from app.services.plantillas_correo import enlace_de_acceso
 
-    c = enlace_de_acceso("a@b.es", 'https://x.es/?token=a"b<c', "palaideal", 15)
+    c = enlace_de_acceso("a@b.es", 'https://x.es/?token=a"b<c', "MiPala", 15)
     assert "token=a&quot;b&lt;c" in c.html and "<c" not in c.html
     assert 'https://x.es/?token=a"b<c' in c.texto and "15 minutos" in c.texto
 

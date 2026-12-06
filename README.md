@@ -1,14 +1,15 @@
 # ProyectoPadel
 
 Recomendador de palas de pádel: una encuesta corta, una recomendación personalizada y las mejores
-ofertas de cada pala. La marca de la web es **palaideal**.
+ofertas de cada pala. La marca de la web es **MiPala**.
 
 | Parte | Tecnología | Despliegue previsto |
 |---|---|---|
 | Frontend | Astro + Preact + TypeScript (web estática) | Vercel |
-| Backend | FastAPI + Pydantic + SQLAlchemy + psycopg + Alembic | Render |
-| Base de datos | PostgreSQL | Render |
-| Tareas programadas | `python -m app.jobs daily/weekly/monthly` | Cron de Render |
+| Backend | FastAPI + Pydantic + SQLAlchemy + psycopg + Alembic | Railway (`backend/Dockerfile`) |
+| Base de datos | PostgreSQL | Railway |
+| Correo | API de Resend (o SMTP) | Resend |
+| Tareas programadas | `python -m app.jobs daily/weekly/monthly` | Cron de Railway |
 
 ## Estado
 
@@ -31,14 +32,16 @@ Pendiente en el backend: motor de recomendación, catálogo real (feeds de tiend
   4. *Node.js Version* (Settings → Build and Deployment): `24.x`, la misma que la CI. Con la raíz del
      repositorio como *Root Directory*, Vercel no lee el `engines` de `frontend/package.json`.
   5. Variables de entorno (opcionales):
-     - `PUBLIC_API_URL`: URL del backend. Sin ella la web se publica sin acceso por correo.
-     - `SITE_URL`: dominio propio (p. ej. `https://palaideal.es`). Sin ella, las canónicas usan el
+     - `PUBLIC_API_URL`: `/api` (Vercel la reenvía a Railway con el *rewrite* de `vercel.json`). Sin
+       ella la web se publica sin acceso por correo.
+     - `SITE_URL`: dominio propio (p. ej. `https://mipala.es`). Sin ella, las canónicas usan el
        dominio `*.vercel.app` de producción del proyecto.
   - Solo se construye si el commit cambia algo en `frontend/` o en `vercel.json` (`ignoreCommand`).
-- **Backend (Render):** servicio web con `uvicorn app.main:app` y una base PostgreSQL. Hay que definir
-  `ENTORNO` (distinto de `local`), `DATABASE_URL` y `CORS_ORIGINS` con el dominio del frontend.
-- La sesión viaja en una cookie `SameSite=Lax`: frontend y API deben compartir dominio (por ejemplo
-  `palaideal.es` y `api.palaideal.es`) o la API debe servirse tras un *rewrite* del frontend.
+- **Backend y base de datos (Railway):** paso a paso en **[docs/DESPLIEGUE.md](docs/DESPLIEGUE.md)**.
+  Servicio con *Root Directory* `backend` (usa `backend/Dockerfile`, que aplica las migraciones al
+  arrancar), PostgreSQL de Railway y correo con Resend.
+- La sesión viaja en una cookie `SameSite=Lax`: la web llama a la API en su propio dominio (`/api`) y
+  Vercel la reenvía a Railway, así la cookie funciona en todos los navegadores.
 
 ## Arranque rápido
 

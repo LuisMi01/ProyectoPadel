@@ -22,7 +22,9 @@ from app.models import ExplicacionCache
 FabricaSesiones = Callable[[], AbstractContextManager[Session]]
 
 # Súbela al cambiar el prompt o los hechos: invalida la caché.
-VERSION_PROMPT = "1"
+# 2: la marca pasa de palaideal a MiPala (que ninguna explicación guardada siga con el nombre
+#    antiguo).
+VERSION_PROMPT = "2"
 
 _RESPUESTAS = {
     "camino": {"primera": "Es su primera pala", "cambio": "Quiere cambiar la pala que tiene"},
