@@ -31,7 +31,7 @@ No hay que crear tablas: la API aplica las migraciones sola en cada despliegue.
 
 ## 2. Railway: API
 
-1. *+ New → GitHub Repo* → `LuisMi01/ProyectoPadel`.
+1. *+ New → GitHub Repo* → `MiPala/MiPalaRepo`.
 2. En el servicio nuevo, *Settings*:
    - *Source → Root Directory*: `backend`. Railway encuentra `backend/Dockerfile` y lo usa (si no lo
      detectara, añade la variable `RAILWAY_DOCKERFILE_PATH=Dockerfile`).

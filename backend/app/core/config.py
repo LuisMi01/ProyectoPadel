@@ -80,7 +80,7 @@ class Settings(BaseSettings):
     staging_dias: int = 30  # días que se conservan los feeds en bruto
 
     # Recompilar la web tras importar (GitHub repository_dispatch). Sin token no se lanza.
-    github_repo: str = "LuisMi01/ProyectoPadel"
+    github_repo: str = "MiPala/MiPalaRepo"
     github_token: SecretStr | None = None
 
     # Copia de seguridad diaria (jobs.daily.backup_db) en un almacenamiento S3 (Cloudflare R2).
